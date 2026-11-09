@@ -2,6 +2,13 @@
    Hosts allowed: anything ending in one of these. Add more if you host games elsewhere. */
 const ALLOWED_HOSTS = ["github.io"];
 
+/* Games can't open new tabs/popups or redirect this page (blocked by the iframe sandbox).
+   This extra guard also stops a game from sending ITS OWN frame to another site:
+   if the frame loads a second time, it's put back on the game.
+   Set to false if a game legitimately moves between its own pages. */
+const LOCK_TO_GAME = true;
+const MAX_RESETS = 3;
+
 const params = new URLSearchParams(location.search);
 const wrap = document.getElementById("wrap");
 const status = document.getElementById("status");
@@ -27,13 +34,22 @@ function mountFrame() {
     h: Math.max(screen.height, wrap.clientHeight)
   };
   frame = document.createElement("iframe");
-  frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-modals allow-downloads");
+  frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-downloads");
   frame.setAttribute("allow", "fullscreen; autoplay; gamepad");
   frame.setAttribute("allowfullscreen", "");
   frame.style.cssText =
     "position:absolute;left:0;top:0;border:0;transform-origin:0 0;" +
     "width:" + L.w + "px;height:" + L.h + "px";
-  frame.onload = () => { const st = document.getElementById("status"); if (st) st.remove(); };
+  let loads = 0;
+  frame.onload = () => {
+    const st = document.getElementById("status"); if (st) st.remove();
+    loads++;
+    if (LOCK_TO_GAME && loads > 1) {
+      if (loads - 1 <= MAX_RESETS) frame.src = gameUrl;          // send it back to the game
+      else { frame.remove(); frame = null; wrap.insertAdjacentHTML("beforeend",
+        '<div class="status">This game kept trying to leave the page, so it was stopped.</div>'); }
+    }
+  };
   frame.src = gameUrl;
   wrap.appendChild(frame);
   fit();
