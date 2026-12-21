@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings | Snowy Unblocked</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/cloak.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="games.html">Games</a>
+    <a href="settings.html" class="active">Settings</a>
+  </nav>
+  <main>
+    <h2 class="title grad">Settings</h2>
+
+    <section class="panel">
+      <h3 class="grad">Tab Cloak</h3>
+      <p class="muted">Change what your browser tab looks like: the name and the icon.</p>
+
+      <div class="tab-preview"><img id="pv-icon" alt="" width="16" height="16"><span id="pv-title"></span></div>
+
+      <div class="presets" id="presets"></div>
+
+      <h4>Custom</h4>
+      <label>Tab name
+        <input id="cloak-title" type="text" placeholder="e.g. Classroom" autocomplete="off">
+      </label>
+      <label>Icon link
+        <input id="cloak-icon" type="url" placeholder="https://example.com/icon.png" autocomplete="off">
+      </label>
+      <label>&hellip;or upload an icon
+        <input id="cloak-file" type="file" accept="image/*">
+      </label>
+
+      <div class="row">
+        <button class="btn" id="apply" type="button">Apply</button>
+        <button class="btn ghost" id="reset" type="button">Reset</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </section>
+  </main>
+  <footer>Snowy Unblocked</footer>
+</div>
+<script src="js/snow.js"></script>
+<script src="js/settings.js"></script>
+</body>
+</html>
