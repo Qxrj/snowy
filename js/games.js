@@ -82,15 +82,52 @@ function gameUrl(g) {
 (function () {
   const grid = document.getElementById("grid");
   if (!grid) return;
+  const search = document.getElementById("search");
+  const empty = document.getElementById("empty");
+  const count = document.getElementById("count");
 
   const esc = s => String(s).replace(/[&<>"']/g, m =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
-  grid.innerHTML = GAMES.map(g => {
+  // lowercase, letters+numbers only: "Paper.io 2" -> "paperio2"
+  const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  // Every word the person typed must appear somewhere in the game's name or folder name.
+  // "bob robber" finds "Bob The Robber 2", "pvz" finds Plants vs Zombies, order doesn't matter.
+  function matches(g, tokens) {
+    const hay = norm(g.name) + " " + norm(g.path || "");
+    return tokens.every(t => hay.includes(t));
+  }
+
+  function find(query) {
+    const tokens = String(query).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    if (!tokens.length) return GAMES;
+    const first = tokens[0];
+    return GAMES
+      .filter(g => matches(g, tokens))
+      .map(g => ({ g, rank: norm(g.name).startsWith(first) ? 0 : 1 }))   // names that start with it come first
+      .sort((a, b) => a.rank - b.rank)                                   // (sort is stable: keeps your order otherwise)
+      .map(x => x.g);
+  }
+
+  function card(g) {
     const label = `<span class="grad">${esc(g.name)}</span>`;
     const url = gameUrl(g);
     if (!url) return `<div class="card soon" title="Coming soon">${label}</div>`;
     const href = `play.html?src=${encodeURIComponent(url)}&name=${encodeURIComponent(g.name)}`;
     return `<a class="card" href="${href}">${label}</a>`;
-  }).join("") || '<p class="empty">No games yet.</p>';
+  }
+
+  function render() {
+    const q = search ? search.value : "";
+    const list = find(q);
+    grid.innerHTML = list.map(card).join("");
+    empty.hidden = list.length > 0;
+    if (count) count.textContent = q.trim()
+      ? list.length + " of " + GAMES.length + " games"
+      : GAMES.length + " games";
+  }
+
+  if (search) search.addEventListener("input", render);
+  render();
 })();
